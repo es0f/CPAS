@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useContext } from 'react';
+import './App.css';
+import Register from './components/register';
+import Login from './components/login';
+import {UserContext} from './contexts/usercontext.jsx';
+import ProfilePicture from './components/pfp.jsx';
 
 function App() {
   const [restaurants, setRestaurants] = useState([]);
@@ -6,6 +11,9 @@ function App() {
   const [menu, setMenu] = useState(null);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
+  const menuRef = useRef(null);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
   useEffect(() => {
     fetch('https://media2.edu.metropolia.fi/restaurant/api/v1/restaurants')
       .then((response) => response.json())
@@ -53,10 +61,34 @@ function App() {
   const filteredRestaurants = restaurants.filter((restaurant) =>
   restaurant.name.toLowerCase().includes(search.toLowerCase())
   );
+  const { user, handleLogout } = useContext(UserContext);
+
   return (
     <div>
       <h1>Student Restaurants</h1>
+      <header className='navbar'>
+      {user ? (
+        <>
+          <ProfilePicture />
+          <span>Welcome, {user.username}!</span>
+        <button onClick={handleLogout}>Logout</button>
+        </>
+      ) : (
+        <>
+          <button onClick={() => {
+           setShowLogin(!showLogin);
+           setShowRegister(false);
+         }}>Login</button>
 
+         <button onClick={() => {
+            setShowRegister(!showRegister);
+           setShowLogin(false);
+          }}>Register</button>
+        </>
+      )}
+      </header>
+      {showLogin && <Login onSuccess={() => setShowLogin(false)} />}
+      {showRegister && <Register onSuccess={() => setShowRegister(false)} />}
       <input
         type="text"
         placeholder="Search restaurants"
@@ -68,8 +100,11 @@ function App() {
         <button key={restaurant._id} onClick={() => {
           setSelectedRestaurant(restaurant._id)
           setMenu(null);
+          setError('');
+          menuRef.current.scrollIntoView({ behavior: 'smooth' });
         }}>
-          {restaurant.name}
+          <span>{restaurant.name}</span>
+          <span className = 'view-menu'>View Menu</span>
         </button>
         ))}
         </div>
@@ -82,6 +117,7 @@ function App() {
         )}
         </div>
         {error && <p>{error}</p>}
+      <div ref={menuRef}>
       {menu && (menu.days || menu.courses) && (
        <div>
           {menu.days ? (
@@ -109,6 +145,7 @@ function App() {
          )}
        </div>
       )}
+      </div>
     </div>
   );
 }
