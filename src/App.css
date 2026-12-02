@@ -124,3 +124,8 @@ p {
 .profile-upload input {
   display: none;
 }
+
+textarea {
+  resize: none;
+  overflow: auto;
+}

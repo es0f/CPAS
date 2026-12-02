@@ -73,6 +73,15 @@ function App() {
     setFavorites(updatedFavorites);
     localStorage.setItem('favorites', JSON.stringify(updatedFavorites));
   };
+  const [notes, setNotes] = useState(
+    JSON.parse(localStorage.getItem('notes')) || {},
+  );
+
+  const updateNote = (id, value) => {
+    const updatedNotes = { ...notes, [id]: value };
+      setNotes(updatedNotes);
+      localStorage.setItem('notes', JSON.stringify(updatedNotes));
+  };
   return (
     <div>
       <h1>Student Restaurants</h1>
@@ -120,6 +129,13 @@ function App() {
           <span>{restaurant.name}</span>
           <span className = 'view-menu'>View Menu</span>
         </button>
+        <textarea
+          placeholder="Write a small note..."
+          value={notes[restaurant._id] || ''}
+         onChange={(event) =>
+           updateNote(restaurant._id, event.target.value)
+         }
+        />
         </div>
         ))}
         </div>
