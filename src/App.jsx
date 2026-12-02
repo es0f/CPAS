@@ -63,6 +63,16 @@ function App() {
   );
   const { user, handleLogout } = useContext(UserContext);
 
+  const [favorites, setFavorites] = useState(
+  JSON.parse(localStorage.getItem('favorites')) || [],
+  );
+  const toggleFavorite = (id) => {
+   const updatedFavorites = favorites.includes(id)
+      ? favorites.filter((fav) => fav !== id)
+      : [...favorites, id];
+    setFavorites(updatedFavorites);
+    localStorage.setItem('favorites', JSON.stringify(updatedFavorites));
+  };
   return (
     <div>
       <h1>Student Restaurants</h1>
@@ -97,6 +107,10 @@ function App() {
       />
        <div className="restaurant-list">
         {filteredRestaurants.map((restaurant) => (
+           <div key={restaurant._id}>
+          <button onClick={() => toggleFavorite(restaurant._id)}>
+          {favorites.includes(restaurant._id) ? '❤️' : '🤍'}
+          </button>
         <button key={restaurant._id} onClick={() => {
           setSelectedRestaurant(restaurant._id)
           setMenu(null);
@@ -106,6 +120,7 @@ function App() {
           <span>{restaurant.name}</span>
           <span className = 'view-menu'>View Menu</span>
         </button>
+        </div>
         ))}
         </div>
         <div className = 'menu-buttons'>
